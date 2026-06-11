@@ -7,9 +7,13 @@ import socket from "../../../socket";
 const links = [
   { to: "/dashboard/donor", label: "Overview" },
   { to: "/dashboard/donor/donations", label: "My Donations" },
+    { to: "/dashboard/donor/my-camp-registrations" , label: "My camp registrations"},
+  {to: "/dashboard/donor/my-responses" , label: "My Responses"},
   { to: "/dashboard/donor/camps", label: "Camps" },
   { to: "/dashboard/donor/requests", label: "Requests" },
-  { to: "/dashboard/donor/profile", label: "Profile" }
+  { to: "/dashboard/donor/profile", label: "Profile" },
+  { to : "/dashboard/donor/history", label: "History"},
+
 ];
 
 export default function Sidebar() {

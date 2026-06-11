@@ -1,8 +1,4 @@
 
-
-
-
-
 // OrgPledgeRequests.jsx
 import React, { useEffect, useState } from "react";
 import organizationService from "../../../services/orgService";
@@ -120,9 +116,9 @@ const OrgPledgeRequests = () => {
     .filter((req) => {
       if (filterStatus === "all") return true;
       // find any response of this org matching filterStatus
-      const pledge = (req.responses || []).find((r) =>
-        ["pledged", "approved"].includes(r.status)
-      );
+       const pledge = (req.responses || []).find(
+  (r) => r.orgId?.toString?.() === req.user._id && ["pledged", "approved"].includes(r.status)
+);
       if (!pledge) return false;
       if (filterStatus === "pledged") return pledge.status === "pledged";
       if (filterStatus === "approved") return pledge.status === "approved";
@@ -195,12 +191,11 @@ const OrgPledgeRequests = () => {
         ) : (
           filteredRequests.map((req) => {
             // find the org's pledge (first pledged/approved response)
-            const pledge =
-              (req.responses || []).find((r) => ["pledged", "approved"].includes(r.status)) || {};
+            const pledge = req;
             // support multiple field names gracefully
-            const pledgedUnits = pledge.pledgedUnits || pledge.pledgeUnits || pledge.pledgeUnits || {};
+              const pledgedUnits = pledge?.pledgeUnits || {};
             const totalPledged = pledge.units || sumUnits(pledgedUnits);
-            const requested = req.unitsRequired || {}; // object of requested per group
+            const requested = req.requestId?.unitsRequired || {}; // object of requested per group
 
             return (
               <article
@@ -211,10 +206,10 @@ const OrgPledgeRequests = () => {
                 <header className="space-y-1">
                   <h3 className="text-xl font-semibold text-gray-800 flex items-center gap-2">
                     <FaHospitalUser className="text-indigo-600" />
-                   {req.requestedBy?.hospitalName || req.requestedBy?.fullName || "Hospital"}
+                   {req.requestId?.contactName || req.requestId?.fullName || "Hospital"}
 
                   </h3>
-                 <p className="text-gray-500 text-sm">{req.requestedBy?.address || req.hospitalAddress}</p>
+                 <p className="text-gray-500 text-sm">{req.requestId?.hospitalAddress || req.hospitalAddress}</p>
 
                 </header>
 
@@ -303,7 +298,7 @@ const OrgPledgeRequests = () => {
         onClose={() => setViewRequest(null)}
         title={
           viewRequest
-            ? `${viewRequest.hospitalName || viewRequest.contactName} — ${
+            ? `${viewRequest.requestId?.hospitalName || viewRequest.requestId?.fullName} — ${
                 (viewRequest.responses || []).find((r) => ["pledged", "approved"].includes(r.status))
                   ?.status?.toUpperCase() || "PLEDGED"
               }`
@@ -311,11 +306,10 @@ const OrgPledgeRequests = () => {
         }
       >
         {viewRequest && (() => {
-          const pledge =
-            (viewRequest.responses || []).find((r) => ["pledged", "approved"].includes(r.status)) || {};
-          const pledgedUnits = pledge.pledgedUnits || pledge.pledgeUnits || pledge.pledgeUnits || {};
+            const pledge = viewRequest;
+           const pledgedUnits = pledge.pledgeUnits || {};
           const totalPledged = pledge.units || sumUnits(pledgedUnits);
-          const requested = viewRequest.unitsRequired || {};
+          const requested = viewRequest.requestId?.unitsRequired || {};
 
           return (
             <div className="space-y-8">
@@ -351,13 +345,13 @@ const OrgPledgeRequests = () => {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                  <InfoBox
   label="Hospital Name"
-  value={viewRequest.requestedBy?.hospitalName || viewRequest.requestedBy?.fullName}
+  value={viewRequest.requestId?.contactName || viewRequest.requestId?.fullName}
   icon={<FaHospitalUser />}
 />
 
                   <InfoBox
   label="Address"
-  value={viewRequest.requestedBy?.address || viewRequest.hospitalAddress}
+  value={viewRequest.requestId?.hospitalAddress || viewRequest.hospitalAddress}
 />
 
                 </div>
@@ -367,9 +361,9 @@ const OrgPledgeRequests = () => {
               <section>
                 <h4 className="text-lg font-semibold text-gray-800 mb-3">Contact</h4>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  <InfoBox label="Person" value={viewRequest.contactName} icon={<FaHospitalUser />} />
-                  <InfoBox label="Phone" value={viewRequest.contactPhone} icon={<FaPhoneAlt />} />
-                  <InfoBox label="Email" value={viewRequest.contactEmail} icon={<FaEnvelope />} />
+                  <InfoBox label="Person" value={viewRequest.requestId?.contactName || viewRequest.contactName} icon={<FaHospitalUser />} />
+                  <InfoBox label="Phone" value={viewRequest.requestId?.contactPhone || viewRequest.contactPhone} icon={<FaPhoneAlt />} />
+                  <InfoBox label="Email" value={viewRequest.requestId?.contactEmail || viewRequest.contactEmail} icon={<FaEnvelope />} />
                 </div>
               </section>
 
@@ -432,7 +426,7 @@ const OrgPledgeRequests = () => {
               <section>
                 <h4 className="text-lg font-semibold text-gray-800 mb-3">Pledge Details</h4>
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                  <InfoBox label="Notes" value={pledge.note || "—"} />
+                  <InfoBox label="Notes" value={viewRequest.requestId?.additionalNotes || "—"} />
                   <InfoBox label="Responded At" value={formatDateTime(pledge.respondedAt)} icon={<FaCalendarAlt />} />
                      <InfoBox label="Valid Till" value={formatDateTime(pledge.pledgeTill)} icon={<FaCalendarAlt />} />
                   <InfoBox label="Status" value={pledge.status?.toUpperCase() || "—"} />

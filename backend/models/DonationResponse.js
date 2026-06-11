@@ -17,7 +17,7 @@ const donationResponseSchema = new mongoose.Schema(
 
     request: {
       type: mongoose.Schema.Types.ObjectId,
-        ref: "OrganizationRequest",
+        ref: "HospitalRequest",
       required: true,
     },
 
@@ -25,6 +25,17 @@ const donationResponseSchema = new mongoose.Schema(
       type: String,
       required: true,
     },
+
+
+
+
+
+    units: {
+  type: Number,
+  required: true,
+  min: 1,
+  default: 1,
+},
 
     completedAt: Date,
 

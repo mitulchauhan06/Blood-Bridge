@@ -49,7 +49,7 @@ const HospitalPledgedResponses = () => {
     try {
       setLoading(true);
       const res = await hospitalService.getPledgedRequests();
-      setPledgedRequests(res.requests || []);
+      setPledgedRequests(res.responses || []);
     } catch (err) {
       console.error(err);
       setPledgedRequests([]);
@@ -91,126 +91,115 @@ const HospitalPledgedResponses = () => {
       ) : pledgedRequests.length === 0 ? (
         <p className="text-center text-gray-400">No pledged responses</p>
       ) : (
-        pledgedRequests.map((req) => (
-          <div
-            key={req._id}
-            className="mb-10 p-6 rounded-2xl bg-white/5 border border-white/10"
+            pledgedRequests.map((res) => {
+  const request = res.requestId;
+  const org = res.orgId;
+
+  return (
+    <div
+      key={res._id}
+      className="mb-4 p-5 rounded-xl bg-white/5 border border-white/10"
+    >
+      {/* Org info */}
+      <div className="flex justify-between items-center">
+        <div>
+          <p className="font-semibold">
+            {org?.fullName || org?.organizationName || "Organization"}
+          </p>
+          <p className="text-xs text-gray-400">{org?.email}</p>
+        </div>
+
+        <span className={`px-3 py-1 rounded-full text-xs ${statusBadge(res.status)}`}>
+          {res.status?.toUpperCase()}
+        </span>
+      </div>
+
+      {/* Hospital info */}
+      <p className="text-sm mt-3">
+        <strong>Hospital:</strong> {request?.hospitalAddress || "N/A"}
+      </p>
+
+      {/* Required units */}
+      <p className="text-sm mt-1">
+        <strong>Required Units:</strong>{" "}
+        {Object.entries(request?.unitsRequired || {})
+          .map(([g, u]) => `${g}: ${u}`)
+          .join(", ")}
+      </p>
+
+      {/* Total units */}
+      <p className="text-sm mt-2">
+        <strong>Total Pledged:</strong>{" "}
+        {calculateTotalUnits(res.pledgeUnits || {})}
+      </p>
+
+      {/* breakdown */}
+      <div className="flex flex-wrap gap-2 mt-2">
+        {Object.entries(res.pledgeUnits || {}).map(([bg, u]) => (
+          <span
+            key={bg}
+            className="px-3 py-1 text-xs rounded-full bg-red-600/20 text-red-300"
           >
-            <p className="text-sm text-gray-400 mb-2">
-              Request ID: {req._id}
-            </p>
+            {bg}: {u}
+          </span>
+        ))}
+      </div>
 
-            <p className="text-sm text-gray-300 mb-4">
-              <strong>Required Units:</strong>{" "}
-              {Object.entries(req.unitsRequired || {})
-                .map(([g, u]) => `${g}: ${u}`)
-                .join(", ")}
-            </p>
+      {/* time */}
+      <p className="text-xs text-gray-400 mt-2 flex items-center gap-1">
+        <Clock size={14} />
+        Pledged Till:{" "}
+        {res.pledgeTill
+          ? new Date(res.pledgeTill).toLocaleString()
+          : new Date(res.createdAt).toLocaleString()}
+      </p>
 
-            {req.responses
-              .filter((r) =>
-                ["pledged", "approved", "fulfilled"].includes(r.status)
-              )
-              .map((res) => {
-                const totalUnits =
-                  calculateTotalUnits(res.pledgeUnits) || res.units || 0;
+      {/* buttons */}
+      <div className="flex gap-3 mt-4">
+        {res.status === "pledged" && (
+          <>
+            <button
+              onClick={() =>
+                handleAction(res.requestId._id, res._id, "approved")
+              }
+              className="px-4 py-2 bg-green-600 rounded flex items-center gap-2"
+            >
+              <CheckCircle2 size={16} /> Approve
+            </button>
 
-                return (
-                  <div
-                    key={res._id}
-                    className="mb-4 p-5 rounded-xl bg-white/5 border border-white/10"
-                  >
-                    <div className="flex justify-between items-center">
-                      <div>
-                        <p className="font-semibold">
-                          {res.orgId?.fullName || "Organization"}
-                        </p>
-                        <p className="text-xs text-gray-400">
-                          {res.orgId?.email}
-                        </p>
-                      </div>
+            <button
+              onClick={() =>
+                handleAction(res.requestId._id, res._id, "rejected")
+              }
+              className="px-4 py-2 bg-red-600 rounded flex items-center gap-2"
+            >
+              <XCircle size={16} /> Reject
+            </button>
+          </>
+        )}
 
-                      <span
-                        className={`px-3 py-1 rounded-full text-xs ${statusBadge(
-                          res.status
-                        )}`}
-                      >
-                        {res.status.toUpperCase()}
-                      </span>
-                    </div>
-
-                    <p className="text-sm mt-3">
-                      <strong>Total Units:</strong> {totalUnits}
-                    </p>
-
-                    <div className="flex flex-wrap gap-2 mt-2">
-                      {Object.entries(res.pledgeUnits || {}).map(([bg, u]) => (
-                        <span
-                          key={bg}
-                          className="px-3 py-1 text-xs rounded-full bg-red-600/20 text-red-300"
-                        >
-                          {bg}: {u}
-                        </span>
-                      ))}
-                    </div>
-
-                    <p className="text-xs text-gray-400 mt-2 flex items-center gap-1">
-                      <Clock size={14} />
-                      Pledged Till:{" "}
-                      {res.pledgeTill
-                        ? new Date(res.pledgeTill).toLocaleString()
-                        : new Date(res.createdAt).toLocaleString()}
-                    </p>
-
-                    <div className="flex gap-3 mt-4">
-                      {res.status === "pledged" && (
-                        <>
-                          <button
-                            onClick={() =>
-                              handleAction(req._id, res._id, "approved")
-                            }
-                            className="px-4 py-2 bg-green-600 rounded flex items-center gap-2"
-                          >
-                            <CheckCircle2 size={16} /> Approve
-                          </button>
-
-                          <button
-                            onClick={() =>
-                              handleAction(req._id, res._id, "rejected")
-                            }
-                            className="px-4 py-2 bg-red-600 rounded flex items-center gap-2"
-                          >
-                            <XCircle size={16} /> Reject
-                          </button>
-                        </>
-                      )}
-
-                      {res.status === "approved" && (
-                        <button
-                          onClick={() => {
-                            setSelected({ req, res });
-                            setFulfilledDetails({
-                              fulfilledUnits: { ...res.pledgeUnits },
-                              receivedBy: "",
-                              fulfillmentMethod: "pickup",
-                              deliveryDate: "",
-                              remarks: ""
-                            });
-                            setShowModal(true);
-                          }}
-                          className="px-4 py-2 bg-blue-600 rounded"
-                        >
-                          Mark as Fulfilled
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                );
-              })}
-          </div>
-        ))
-      )}
-
+        {res.status === "approved" && (
+          <button
+            onClick={() => {
+              setSelected({ req: request, res }); // ✅ FIXED HERE
+              setFulfilledDetails({
+                fulfilledUnits: { ...res.pledgeUnits },
+                receivedBy: "",
+                fulfillmentMethod: "pickup",
+                deliveryDate: "",
+                remarks: ""
+              });
+              setShowModal(true);
+            }}
+            className="px-4 py-2 bg-blue-600 rounded"
+          >
+            Mark as Fulfilled
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}))}
       {/* ================= MODAL ================= */}
       <AnimatePresence>
         {showModal && selected && (

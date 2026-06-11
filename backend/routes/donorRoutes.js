@@ -16,8 +16,11 @@ import {
   updateProfile,
   checkRegistration,
   getDonorRequests,
-  respondToEmergencyRequest
-       // ⬅️ ADD HERE
+  respondToEmergencyRequest,
+  getMyCampRegistrations,
+  getMyResponses,
+  // getDonorOverview,
+       
 } from "../controllers/donorController.js";
 
 
@@ -44,6 +47,9 @@ router.get("/profile", authMiddleware, getProfile);
 // Update donor profile
 router.put("/profile", authMiddleware, updateProfile);
 
+
+router.get("/my-registrations", authMiddleware, getMyCampRegistrations);
+
 //get camp details 
 
 router.get("/camps/:id", authMiddleware, getCampDetails);
@@ -60,6 +66,10 @@ router.get("/camps/:id/check", authMiddleware, checkRegistration);
 
 // GET /api/v1/donations/my
 router.get("/my", authMiddleware, getMyDonations);
+
+router.get("/responses/my", authMiddleware, getMyResponses);
+
+// router.get("/overview" , authMiddleware , getDonorOverview);
 
 
 export default router;

@@ -18,6 +18,12 @@ const donorService = {
     return data;
   },
 
+
+  getMyRegistrations: async () => {
+  const { data } = await axios.get("/donor/my-registrations");
+  return data;
+},
+
   // 3. Register Donation Request
 registerForCamp: async (campId) => {
   const { data } = await axios.post(`/donor/camps/${campId}/register`);
@@ -25,8 +31,9 @@ registerForCamp: async (campId) => {
 },
 
 
-respondToRequest: async (requestId) => {
-  const { data } = await axios.post(`/donor/respond/${requestId}`);
+respondToRequest: async (requestId, { units, note }) => {
+  console.log("Responding to request:", requestId, "with units:", units, "and note:", note);
+  const { data } = await axios.post(`/donor/respond/${requestId}`, { units, note });
   return data;
 },
 
@@ -73,6 +80,18 @@ respondToRequest: async (requestId) => {
   const { data } = await axios.get("/donor/my"); // ✅ correct route
   return data.donations; // ✅ return the actual array
 },
+
+
+  getMyResponses: async () => {
+    const res = await axios.get("/donor/responses/my");
+    return res.data;
+  },
+
+
+  getOverview: async () => {
+    const { data} = await axios.get("/donor/overview");
+    return data;
+  }
 
 
 };

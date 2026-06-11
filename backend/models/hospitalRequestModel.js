@@ -9,26 +9,40 @@ const requestSchema = new mongoose.Schema(
       required: true,
     },
 
-    // Organization request type
+    
     requestType: {
       type: String,
       enum: ["organization", "emergency",],
       default: "organization",
     },
 
-    // 👉 Multiple Blood Groups
+   
     bloodGroups: {
       type: [String], // Example:` ["A+", "O-"]
       required: true,
     },
 
-    // 👉 Units per group
+    
     unitsRequired: {
       type: Map,
       of: Number, 
       required: true,
-      // Example: { "A+": 2, "O-": 3 }
+     
     },
+
+    totalPledgedUnits: {
+  type: Number,
+  default: 0,
+},
+
+  
+
+totalFulfilledUnits: {
+  type: Number,
+  default: 0,
+},
+
+
 
     // Priority (Normal/Urgent)
     priority: {
@@ -70,7 +84,7 @@ const requestSchema = new mongoose.Schema(
     // Status lifecycle
     status: {
       type: String,
-      enum: ["open", "approved", "closed", "completed", "expired", "fulfilled", "rejected", "cancelled", "pledged"],
+      enum: ["open", "closed", "completed", "expired", "fulfilled", "rejected", "cancelled"],
       default: "open",
     },
 
@@ -93,7 +107,7 @@ responses: [
 
     status: {
       type: String,
-      enum: ["pledged", "approved", "rejected", "fulfilled"],
+      enum: ["pledged", "approved", "rejected", "fulfilled", "completed" , "cancelled" , "rejected" , "expired" ],
       default: "pledged",
     },
 
@@ -139,4 +153,4 @@ responses: [
 
 requestSchema.index({ location: "2dsphere" });
 
-export default mongoose.model("OrganizationRequest", requestSchema);
+export default mongoose.model("HospitalRequest", requestSchema);

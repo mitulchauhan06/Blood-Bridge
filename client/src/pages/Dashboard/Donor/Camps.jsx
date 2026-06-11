@@ -15,17 +15,48 @@ export default function Camps() {
   const navigate = useNavigate();
 
 
+  const [recommended, setRecommended] = useState([]);
+const [all, setAll] = useState([]);
+
 
   const itemsPerPage = 6;
 
   // Load camps
-  useEffect(() => {
-    async function loadData() {
-      const res = await donorService.getCamps();
-      setCamps(res?.camps || []);
-    }
-    loadData();
-  }, []);
+//   useEffect(() => {
+//   async function loadData() {
+//     const res = await donorService.getCamps();
+
+    
+//     setCamps([
+//       // ...(res?.recommendedCamps || []),
+//       ...(res?.allCamps || [])
+//     ]);
+//   }
+//   loadData();
+// }, []);
+
+  
+
+
+
+   useEffect(() => {
+  async function loadData() {
+    const res = await donorService.getCamps();
+
+     console.log("Recommended:", res?.recommendedCamps?.length);
+console.log("All:", res?.allCamps?.length);
+
+    setRecommended(res?.recommendedCamps || []);
+    setAll(res?.allCamps || []);
+
+    setCamps(res?.recommendedCamps || []);
+
+  }
+  loadData();
+}, []);
+ 
+
+
 
   // ---- FILTERED CAMPS ----
   const filteredCamps = camps

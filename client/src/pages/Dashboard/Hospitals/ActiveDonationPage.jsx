@@ -6,7 +6,7 @@ import { motion, AnimatePresence } from "framer-motion";
 /* ---------------- STATUS BADGE ---------------- */
 const statusBadge = (status) => {
   switch (status) {
-    case "in_progress":
+    case "accepted":
       return "bg-yellow-600/20 text-yellow-300";
     case "completed":
       return "bg-green-600/20 text-green-300";
@@ -115,7 +115,7 @@ const ActiveDonationsPage = () => {
               <p>Phone: {res.request?.contactPhone}</p>
             </div>
 
-            {res.status === "in_progress" && (
+            {res.status === "accepted" && (
               <div className="mt-4">
                 <button
                   onClick={() => {

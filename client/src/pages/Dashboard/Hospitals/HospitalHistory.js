@@ -82,38 +82,64 @@ return (
     </h2>
 
     {/* ================= ORG ================= */}
-    {activeTab === "org" && (
-      orgHistory.length === 0 ? (
-        <p className="text-center text-gray-500">No organization history</p>
-      ) : (
-        orgHistory.map((req) => (
-          <motion.div key={req._id} className="mb-6 p-5 bg-white/40 rounded-xl">
-            <p className="font-bold">Request ID: {req._id}</p>
-            <p>Status: {statusBadge(req.status)}</p>
+     {activeTab === "org" && (
+  orgHistory.length === 0 ? (
+    <p className="text-center text-gray-500">
+      No organization history
+    </p>
+  ) : (
+    orgHistory.map((req) => (
+      <motion.div
+        key={req.id}
+        className="mb-6 p-5 bg-white/40 rounded-xl"
+      >
+        <p className="font-bold">
+          Organization: {req.organization?.fullName}
+        </p>
 
-            {req.responses
-              .filter((r) =>
-                ["rejected", "fulfilled", "cancelled"].includes(r.status)
-              )
-              .map((res) => (
-                <div key={res._id} className="mt-4 p-4 bg-white rounded">
-                  <p className="font-semibold">
-                    {res.orgId?.fullName}
-                  </p>
+        <p className="text-sm text-gray-600">
+          {req.organization?.email}
+        </p>
 
-                  <p>Status: {statusBadge(res.status)}</p>
+        <p className="mt-2">
+          Request Type: {req.requestType}
+        </p>
 
-                  {res.status === "fulfilled" && (
-                    <p className="text-sm">
-                      Received By: {res.receivedBy || "—"}
-                    </p>
-                  )}
-                </div>
-              ))}
-          </motion.div>
-        ))
-      )
-    )}
+        <p>
+          Status: {statusBadge(req.status)}
+        </p>
+
+        <p>
+          Requested Units: {req.totalRequestedUnits}
+        </p>
+
+        <p>
+          Fulfilled Units: {req.totalFulfilledUnits}
+        </p>
+
+        <p>
+          Requested At: {safeDate(req.requestedAt)}
+        </p>
+
+        <p>
+          Fulfilled At: {safeDate(req.fulfilledAt)}
+        </p>
+
+        {req.receivedBy && (
+          <p>
+            Received By: {req.receivedBy}
+          </p>
+        )}
+
+        {req.fulfillmentMethod && (
+          <p>
+            Method: {req.fulfillmentMethod}
+          </p>
+        )}
+      </motion.div>
+    ))
+  )
+)}
 
     {/* ================= DONOR ================= */}
     {activeTab === "donor" && (

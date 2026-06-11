@@ -9,20 +9,84 @@ import { createNotification } from "../utils/notificationService.js";
 import HospitalRequest from "../models/hospitalRequestModel.js";
 import DonationResponse from "../models/DonationResponse.js";
 import { io } from "../socket/socket.js";
-// GET all camps
+import { getDistance } from "../utils/distance.js";
+
+
+
+
 export const getCamps = async (req, res) => {
   try {
-   const today = new Date();
+    const user = req.user; 
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    /* ---------------- ACTIVE CAMPS ---------------- */
+    const allCamps = await Camps.find({
+      status: "Upcoming",
+      $or: [
+        { isMultiDay: false, startDate: { $gte: today } },
+        { isMultiDay: true, endDate: { $gte: today } }
+      ]
+    });
+
+
+
+    const now = new Date();
+
+const activeCamps = allCamps.filter((camp) => {
+  const start = new Date(`${camp.startDate.toISOString().split("T")[0]}T${camp.startTime}`);
+  const end = new Date(
+    camp.isMultiDay && camp.endDate
+      ? `${camp.endDate.toISOString().split("T")[0]}T${camp.endTime}`
+      : `${camp.startDate.toISOString().split("T")[0]}T${camp.endTime}`
+  );
+
+  return end >= now; 
+});
+
+          let recommendedCamps = [];
+
+if (user?.location?.coordinates) {
+  const [userLng, userLat] = user.location.coordinates;
+
+  const normalize = (bg) => bg.replace("−", "-").trim().toUpperCase();
+
+  recommendedCamps = activeCamps.filter((camp) => {
+    if (!camp.geoCoordinates?.lat || !camp.geoCoordinates?.lng) return false;
+
    
 
-const camps = await Camps.find({
-  $or: [
-    { isMultiDay: false, startDate: { $gte: today } },
-    { isMultiDay: true, endDate: { $gte: today } }
-  ]
-});
-    res.status(200).json({ success: true, camps });
+    const bloodMatch = camp.bloodGroupsNeeded
+      .map(normalize)
+      .includes(normalize(user.bloodGroup));
+
+
+
+    const distance = getDistance(
+      [userLng, userLat],
+      [camp.geoCoordinates.lng, camp.geoCoordinates.lat]
+    );
+
+    console.log("User:", user.bloodGroup);
+console.log("Camp needs:", camp.bloodGroupsNeeded);
+console.log("Match:", bloodMatch);
+
+    console.log("Distance:", distance);
+
+    return bloodMatch && distance <= 50;
+  });
+}
+
+
+
+    res.status(200).json({
+      success: true,
+      recommendedCamps,
+      allCamps : activeCamps,        
+    });
+
   } catch (error) {
+    console.error("Get Camps Error:", error);
     res.status(500).json({ message: "Server Error", error });
   }
 };
@@ -43,7 +107,7 @@ export const getAllDonors = async (req, res) => {
 };
 
 
-// CREATE blood request
+
 export const requestBlood = async (req, res) => {
   try {
     const newRequest = await Request.create({
@@ -63,7 +127,7 @@ export const requestBlood = async (req, res) => {
   }
 };
 
-// GET donor profile
+
 export const getProfile = async (req, res) => {
   try {
     const profile = await User.findById(req.user._id).select("-password");
@@ -73,7 +137,7 @@ export const getProfile = async (req, res) => {
   }
 };
 
-// UPDATE profile
+
 export const updateProfile = async (req, res) => {
   try {
     const updated = await User.findByIdAndUpdate(
@@ -275,13 +339,28 @@ export const respondToEmergencyRequest = async (req, res) => {
       });
     }
 
+
+    console.log("BODY:", req.body);
+console.log("UNITS:", req.body.units);
+
+
+    
+    const units = Number(req.body.units);
+
+if (isNaN(units) || units < 1) {
+  return res.status(400).json({
+    message: "Valid units required",
+  });
+}
+
     // 3. Create response
     const response = await DonationResponse.create({
       donor: donorId,
       request: requestId,
        hospital: request.requestedBy,
       bloodGroup: req.user.bloodGroup,
-      status: "accepted",
+       units: req.body.units || 1,
+      status: "pending",
     });
 
     // 4. Notify hospital
@@ -293,6 +372,14 @@ export const respondToEmergencyRequest = async (req, res) => {
       createdBy: donorId,
       type: "donation",
     });
+
+
+
+
+    request.totalPledgedUnits =
+  (request.totalPledgedUnits || 0) + Number(req.body.units || 1);
+
+await request.save();
 
     console.log("📡 Emitting to:", request.requestedBy.toString());
 
@@ -322,3 +409,53 @@ export const respondToEmergencyRequest = async (req, res) => {
   }
 };
 
+
+
+
+export const getMyCampRegistrations = async (req, res) => {
+  try {
+    const registrations = await CampRegistration.find({
+      user: req.user._id,
+      status: { $ne: "donated" },
+    })
+      .populate(
+        "camp",
+        "campName city state startDate startTime endDate endTime"
+      )
+      .sort({ createdAt: -1 });
+
+    res.status(200).json(registrations);
+  } catch (error) {
+    res.status(500).json({
+      message: "Error fetching your registrations",
+      error,
+    });
+  }
+};
+
+
+
+export const getMyResponses = async (req, res) => {
+  try {
+    const donorId = req.user.id;
+
+    const responses = await DonationResponse.find({
+      donor: donorId,
+      status: { $in: ["pending", "accepted"] },
+    })
+      .populate({
+        path: "request",
+          select: "bloodGroups hospitalAddress neededBefore requestDate status requestedBy totalPledgedUnits",
+        populate: {
+          path: "requestedBy",
+          select: "fullName  email phone",
+        },
+      })
+      .sort({ createdAt: -1 });
+
+    res.json({ responses });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: "Server error" });
+  }
+};

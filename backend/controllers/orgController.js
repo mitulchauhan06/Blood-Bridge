@@ -41,26 +41,26 @@ export const getOrgRequests = async (req, res) => {
     .sort({ createdAt: -1 });
 
     // 🔥 Attach org-specific status
-    const formatted = requests.map((reqDoc) => {
-      const reqObj = reqDoc.toObject();
+        const formatted = requests.map((reqDoc) => {
+    const reqObj = reqDoc.toObject({ flattenMaps: true });
 
-      const orgResponse = reqObj.responses?.find(
-        (r) => String(r.orgId) === String(orgId)
-      );
+  const orgResponse = reqObj.responses?.find(
+    (r) => String(r.orgId) === String(orgId)
+  );
 
-      let orgStatus = "open";
+  let orgStatus = "open";
 
-      if (orgResponse) {
-        orgStatus = orgResponse.status; // pledged / rejected
-      } else if (reqObj.status === "cancelled") {
-        orgStatus = "cancelled";
-      }
+  if (orgResponse) {
+    orgStatus = orgResponse.status;
+  } else if (reqObj.status === "cancelled") {
+    orgStatus = "cancelled";
+  }
 
-      return {
-        ...reqObj,
-        orgStatus, 
-      };
-    });
+  return {
+    ...reqObj,
+    orgStatus,
+  };
+});
 
     res.json({
       success: true,
@@ -74,6 +74,10 @@ export const getOrgRequests = async (req, res) => {
     });
   }
 };
+
+
+
+
 // ------------------- UPDATE ORG PROFILE -------------------
 export const updateOrgProfile = async (req, res) => {
   try {

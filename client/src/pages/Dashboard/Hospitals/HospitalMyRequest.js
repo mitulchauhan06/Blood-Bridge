@@ -58,11 +58,11 @@ export default function HospitalMyRequestsPage() {
     setLoading(true);
     const res = await hospitalService.getMyRequests(); // call the service function
     if (res?.success) {
-      const activeRequests = (res.requests || []).filter((r) =>
-    ["open", "accepted", "pledged"].includes(r.status)
-  );
+    
 
-  setRequests(activeRequests);
+  setRequests(res.requests || []);
+
+  console.log("API DATA:", res.requests);
     }
   } catch (err) {
     console.error("Failed to load requests:", err);

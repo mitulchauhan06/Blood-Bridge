@@ -50,7 +50,8 @@ router.get("/donors", authMiddleware, async (req, res) => {
 // -------------------------------
 // CAMP REGISTRATIONS
 // -------------------------------
-router.get("/registrations", authMiddleware, getCampRegistrations);
+router.get("/camps/:campId/registrations", authMiddleware, getCampRegistrations);
+
 
 router.put("/registrations/:id/donated", authMiddleware, markRegistrationAsDonated);
 router.put("/registrations/:id/approve", authMiddleware, approveRegistration);

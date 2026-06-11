@@ -19,6 +19,11 @@ import Hospitals from "./pages/Dashboard/Hospitals/HospitalsOverview.js";
 import HospitalLayout from "./components/comp_dash/Hospitals/HospitalLayout.js";
 import OrgLayout from "./components/comp_dash/organization/OrgLayout";
 import CampDetails from "./pages/Dashboard/Donor/CampDetails.jsx";
+import MyCampRegistrations from "./pages/Dashboard/Donor/MyCampRegistrations.jsx";
+import MyResponses from "./pages/Dashboard/Donor/MyResponses.jsx";
+
+
+
 
 // hospital dashboard pages 
 import HospitalProfile from "./pages/Dashboard/Hospitals/HospitalProfile.js";
@@ -32,7 +37,7 @@ import CreateCamp from "./pages/Dashboard/Organization/Camps/CreateCamp.jsx";
 import RegisteredDonors from "./pages/Dashboard/Organization/Donors/RegisteredDonors.jsx";
 import CampAnalytics from  "./pages/Dashboard/Organization/Analytics/CampAnalytics.jsx";
 import OrgRequestsPage from "./pages/Dashboard/Organization/OrgRequestsPage.jsx";
-import OrgHistory from "./pages/Dashboard/Organization/OrgHistory.js";
+import OrgHistory from "./pages/Dashboard/Organization/OrgHistory/OrgHistory.js";
 import OrgPledgeRequests from "./pages/Dashboard/Organization/OrgPledgeRequests.jsx";
 import RequestDonorsPage from "./pages/Dashboard/Hospitals/RequestDonorsPage.jsx";
 import HospitalPledgedResponses from "./pages/Dashboard/Hospitals/Request-manage/RequestsResponse.jsx";
@@ -107,6 +112,11 @@ function App() {
 
   {/* Profile Page (optional) */}
    <Route path="profile" element={<Profile />} />  
+
+   <Route path="my-camp-registrations" element={<MyCampRegistrations />} />
+
+   <Route path="My-Responses" element={<MyResponses />} />  
+
   </Route>
 
 
@@ -152,6 +162,10 @@ function App() {
           {/* Camps */}
           <Route path="camps" element={<ManageCamps />} />
           <Route path="camps/create" element={<CreateCamp />} />
+                  <Route
+    path="camps/:campId/registrations"
+    element={<RegisteredDonors />}
+  />
 
           {/* Donors */}
         

@@ -71,7 +71,7 @@ const userSchema = new mongoose.Schema(
     emergencyContact: { type: String },
     hospitalAddress: { type: String },
     hasBloodBank: { type: Boolean, default: false },
-// and keep bloodBankName (string) if you want name
+
 
 
     organizationName: { type: String },

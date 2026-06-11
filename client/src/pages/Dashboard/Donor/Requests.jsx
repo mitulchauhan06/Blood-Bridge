@@ -16,6 +16,7 @@ export default function Requests() {
   const [respondingId, setRespondingId] = useState(null);
 const [respondedIds, setRespondedIds] = useState([]);
 
+
   /* ---------------- LOAD DATA ---------------- */
   const loadRequests = async () => {
     try {
@@ -32,6 +33,7 @@ const [respondedIds, setRespondedIds] = useState([]);
   const [donateModal, setDonateModal] = useState({
   open: false,
   request: null,
+    units: 1,
   note: "",
   loading: false,
 });
@@ -64,37 +66,43 @@ const [respondedIds, setRespondedIds] = useState([]);
     return () => clearInterval(interval);
   }, []);
 
+    
 
-   const handleDonate = async (requestId) => {
-   try {
+  const handleDonate = async () => {
+  try {
     setDonateModal((prev) => ({ ...prev, loading: true }));
 
     const requestId = donateModal.request._id;
 
     await donorService.respondToRequest(requestId, {
+       units: donateModal.units,
       note: donateModal.note,
     });
 
-    // ✅ mark as responded
     setRespondedIds((prev) => [...prev, requestId]);
 
-    // ✅ close modal
-    setDonateModal({ open: false });
+    setDonateModal({ open: false, request: null, unit: 1 ,  note: "", loading: false });
 
   } catch (err) {
     alert(err?.response?.data?.message || "Error");
-  } finally {
-    setDonateModal((prev) => ({ ...prev, loading: false }));
   }
 };
+
 
 const openDonateModal = (req) => {
   setDonateModal({
     open: true,
     request: req,
+     units: 1,
     note: "",
     loading: false,
   });
+};
+
+
+const openMap = (address) => {
+  const url = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
+  window.open(url, "_blank");
 };
 
 
@@ -158,34 +166,53 @@ const Modal = ({ open, onClose, title, children, footer }) => {
             </div>
 
             {/* Body */}
-            <div className="space-y-2 text-sm text-gray-600">
+            <div className="space-y-3 text-sm text-gray-700">
 
-              <p className="flex items-center gap-2">
-                <FaTint className="text-red-500" />
-                Needed:{" "}
-                <span className="font-semibold">
-                  {req.bloodGroups?.join(", ")}
-                </span>
-              </p>
+  <p className="flex items-center gap-2">
+    <FaTint className="text-red-500" />
+    Blood Needed:
+    <span className="font-semibold">
+      {req.bloodGroups?.join(", ")}
+    </span>
+  </p>
 
-              <p className="flex items-center gap-2">
-                <FaClock className="text-red-500" />
-                Needed Before: {formatDateTime(req.neededBefore)}
-              </p>
+  <p className="flex items-center gap-2">
+    <FaClock className="text-red-500" />
+    Deadline:
+    <span className="font-medium">
+      {formatDateTime(req.neededBefore)}
+    </span>
+  </p>
 
-              <p className="flex items-center gap-2">
-                <FaMapMarkerAlt className="text-red-500" />
-                {req.hospitalAddress}
-              </p>
-            </div>
+  <p className="flex items-start gap-2">
+    <FaMapMarkerAlt className="text-red-500 mt-1" />
+    <span className="line-clamp-2">
+      {req.hospitalAddress}
+    </span>
+  </p>
+
+</div>
+
+        
 
             {/* CTA */}
-            <button
+        <div className="mt-4 flex gap-2">
+
+  {/* View Details */}
+  <button
+    onClick={() => openMap(req.hospitalAddress)}
+    className="flex-1 py-2 border rounded-lg text-sm hover:bg-gray-100"
+  >
+    View Location
+  </button>
+
+  {/* Donate */}
+  <button
   onClick={() => openDonateModal(req)}
   disabled={
     respondingId === req._id || respondedIds.includes(req._id)
   }
-  className={`mt-4 w-full py-2 rounded-lg text-sm font-medium transition
+  className={`flex-1 py-2 rounded-lg text-sm font-medium transition
     ${
       respondedIds.includes(req._id)
         ? "bg-gray-400 cursor-not-allowed"
@@ -196,9 +223,11 @@ const Modal = ({ open, onClose, title, children, footer }) => {
   {respondingId === req._id
     ? "Processing..."
     : respondedIds.includes(req._id)
-    ? "Responded"
-    : "Donate Now"}
+    ? "Pending Approval"
+    : "Donate"}
 </button>
+
+</div>
           </div>
         ))}
 
@@ -210,49 +239,104 @@ const Modal = ({ open, onClose, title, children, footer }) => {
   onClose={() => setDonateModal({ open: false })}
   title="Confirm Donation"
   footer={
-    <div className="flex gap-2">
-      <button
-        onClick={() => setDonateModal({ open: false })}
-        className="px-4 py-2 border rounded"
-      >
-        Cancel
-      </button>
+  <div className="flex gap-2">
 
-      <button
-        disabled={donateModal.loading}
-        onClick={handleDonate}
-        className="px-4 py-2 bg-green-600 text-white rounded"
-      >
-        {donateModal.loading ? "Processing..." : "Confirm"}
-      </button>
-    </div>
-  }
+    <button
+      onClick={() => setDonateModal({ open: false })}
+      className="flex-1 py-2 border rounded"
+    >
+      Cancel
+    </button>
+
+    <button
+      disabled={donateModal.loading}
+      onClick={handleDonate}
+      className="flex-1 py-2 bg-green-600 text-white rounded"
+    >
+      {donateModal.loading ? "Processing..." : "Confirm Donation"}
+    </button>
+
+  </div>
+
+}
 >
+
   {donateModal.request && (
-    <>
-      <p className="text-sm text-gray-600 mb-2">
-        Hospital:{" "}
-        <strong>
-          {donateModal.request.requestedBy?.fullName}
-        </strong>
+  <div className="space-y-4">
+
+    {/* Hospital Info */}
+    <div>
+      <h4 className="font-semibold text-lg text-gray-800">
+        {donateModal.request.requestedBy?.fullName}
+      </h4>
+      <p className="text-sm text-gray-500">
+        Emergency Blood Requirement
+      </p>
+    </div>
+
+    {/* Details */}
+    <div className="space-y-2 text-sm text-gray-700">
+
+      <p>
+        <strong>Blood Required:</strong>{" "}
+        {donateModal.request.bloodGroups?.join(", ")}
       </p>
 
-      <p className="text-sm text-gray-600 mb-2">
-        Blood Required:{" "}
-        <strong>
-          {donateModal.request.bloodGroups?.join(", ")}
-        </strong>
+      <p>
+        <strong>Deadline:</strong>{" "}
+        {formatDateTime(donateModal.request.neededBefore)}
       </p>
 
-      <p className="text-sm text-gray-600 mb-4">
-        Needed Before:{" "}
-        <strong>
-          {formatDateTime(donateModal.request.neededBefore)}
-        </strong>
+      <p>
+        <strong>Address:</strong>{" "}
+        {donateModal.request.hospitalAddress}
       </p>
 
+    </div>
+   
+
+   {/* Units */}
+<div className="space-y-2">
+  <label className="text-sm font-medium text-gray-700">
+    Units You Can Donate
+  </label>
+
+  <input
+    type="number"
+    min="1"
+    max="2"
+    value={donateModal.units || 1}
+    onChange={(e) =>
+      setDonateModal((prev) => ({
+        ...prev,
+        units: Number(e.target.value),
+      }))
+    }
+    className="w-full border p-2 rounded-lg outline-none focus:ring-2 focus:ring-green-500"
+    placeholder="Enter units"
+  />
+
+  <p className="text-xs text-gray-500">
+    Usually 1 unit is allowed per donation.
+  </p>
+</div>
+
+
+    {/* Map Button */}
+    <button
+      onClick={() => openMap(donateModal.request.hospitalAddress)}
+      className="w-full py-2 border rounded-lg hover:bg-gray-100"
+    >
+      Open in Google Maps
+    </button>
+
+    {/* Note */}
+    <div>
+      <label className="text-sm text-gray-600">
+        Message (Optional)
+      </label>
       <textarea
-        placeholder="Optional note..."
+        placeholder="Any note for hospital..."
         value={donateModal.note}
         onChange={(e) =>
           setDonateModal((prev) => ({
@@ -260,10 +344,18 @@ const Modal = ({ open, onClose, title, children, footer }) => {
             note: e.target.value,
           }))
         }
-        className="w-full border p-2 rounded"
+        className="w-full border p-2 rounded mt-1"
       />
-    </>
-  )}
+    </div>
+
+  </div>
+
+)}
+
+     
+
+  
+
 </Modal>
       </div>
     </div>

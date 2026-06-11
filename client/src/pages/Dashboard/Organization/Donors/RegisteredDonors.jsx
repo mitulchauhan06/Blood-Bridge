@@ -2,7 +2,9 @@
 
 
 // src/pages/.../RegisteredDonors.jsx
-import { useEffect, useState } from "react";
+import { useEffect, useState , } from "react";
+
+import { useParams } from "react-router-dom";
 
 import organizationService from "../../../../services/orgService";
 import { toast } from "react-toastify";
@@ -18,11 +20,22 @@ const [notes, setNotes] = useState("");
 const [volume, setVolume] = useState("");
 
 
+const [summary, setSummary] = useState({
+  total: 0,
+  approved: 0,
+  pending: 0,
+  rejected: 0,
+  donated: 0
+});
+
+
 
 const openDonateModal = (reg) => {
   setSelectedReg(reg);
   setShowDonateModal(true);
 };
+
+const { campId } = useParams();
 
   useEffect(() => {
     loadRegistrations();
@@ -31,10 +44,11 @@ const openDonateModal = (reg) => {
   const loadRegistrations = async () => {
     setLoading(true);
     try {
-      const data = await organizationService.getRegistrations();
+      const data = await organizationService.getRegistrations(campId);
       // If API returns { success: true, ... } adjust accordingly:
       const regs = Array.isArray(data) ? data : data.registrations || data;
       setRegistrations(regs);
+          setSummary(data.summary);
     } catch (error) {
       toast.error("Failed to load registered donors");
     } finally {
@@ -113,6 +127,35 @@ const openDonateModal = (reg) => {
   return (
     <div className="p-4">
       <h1 className="text-3xl font-bold text-red-600 mb-6">Registered Donors</h1>
+
+      <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-6">
+
+  <div className="bg-white p-4 rounded shadow text-center">
+    <p className="text-gray-500">Total</p>
+    <h2 className="text-xl font-bold">{summary.total}</h2>
+  </div>
+
+  <div className="bg-green-100 p-4 rounded text-center">
+    <p>Approved</p>
+    <h2 className="font-bold">{summary.approved}</h2>
+  </div>
+
+  <div className="bg-yellow-100 p-4 rounded text-center">
+    <p>Pending</p>
+    <h2 className="font-bold">{summary.pending}</h2>
+  </div>
+
+  <div className="bg-red-100 p-4 rounded text-center">
+    <p>Rejected</p>
+    <h2 className="font-bold">{summary.rejected}</h2>
+  </div>
+
+  <div className="bg-blue-100 p-4 rounded text-center">
+    <p>Donated</p>
+    <h2 className="font-bold">{summary.donated}</h2>
+  </div>
+
+</div>
 
       <div className="bg-white/20 backdrop-blur-xl p-6 rounded-2xl shadow-xl border border-white/30 overflow-auto">
         {registrations.length === 0 ? (

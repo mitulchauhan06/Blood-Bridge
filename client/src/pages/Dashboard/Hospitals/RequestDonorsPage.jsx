@@ -29,7 +29,11 @@ const RequestDonorsPage = () => {
   try {
     await hospitalService.updateResponse(responseId, action);
 
-   setDonors((prev) => prev.filter((r) => r._id !== responseId));
+     setDonors((prev) =>
+  prev.map((r) =>
+    r._id === responseId ? { ...r, status: action === "accept" ? "accepted" : "rejected" } : r
+  )
+);
 
     toast.success(
       action === "accept"
@@ -67,7 +71,7 @@ const RequestDonorsPage = () => {
 
               <div className="mt-3 flex gap-2">
                 <button 
-                disabled={r.status !== "accepted"}
+                disabled={r.status !== "pending"}
                 onClick={() => handleAction(r._id, "accept")} className="px-3 py-1 bg-green-600 text-white rounded">
                   Accept
                 </button>

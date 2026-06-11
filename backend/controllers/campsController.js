@@ -1,11 +1,12 @@
 
 
-
+import User from "../models/userModel.js";
 
 import Camps from "../models/campsModel.js";
 import { createNotification } from "../utils/notificationService.js";
 
-// CREATE CAMP
+
+
 export const createCamp = async (req, res) => {
   try {
     const userId = req.user._id;
@@ -15,24 +16,68 @@ export const createCamp = async (req, res) => {
       createdBy: userId,
     });
 
+    /* ---------------- MATCHING LOGIC ---------------- */
+
+    const { bloodGroupsNeeded, geoCoordinates } = newCamp;
+
+    let matchedDonors = [];
+
+    if (geoCoordinates?.lat && geoCoordinates?.lng) {
+      matchedDonors = await User.find({
+        role: "donor",
+
+        // Blood group match
+        bloodGroup: { $in: bloodGroupsNeeded },
+
+        // Location match (within 50km radius)
+        location: {
+          $near: {
+            $geometry: {
+              type: "Point",
+              coordinates: [
+                geoCoordinates.lng,
+                geoCoordinates.lat,
+              ],
+            },
+            $maxDistance: 50000, // 50 KM
+          },
+        },
+      }).select("_id");
+    }
+
+    const donorIds = matchedDonors.map((d) => d._id);
+
+    /* ---------------- NOTIFICATION ---------------- */
+
+     if (matchedDonors.length > 0) {
+  for (let donor of matchedDonors) {
     await createNotification({
-      title: "New Camp Created",
-      message: `New blood donation camp created: ${newCamp.campName}`,
+      title: "New Camp Near You 🩸",
+      message: `Blood donation camp: ${newCamp.campName}`,
       createdBy: userId,
-      targetRole: "donor",
+      receiver: donor._id,
       relatedCamp: newCamp._id,
+      type: "camp",
     });
+  }
+}
 
     res.status(201).json({
       success: true,
       message: "Camp created successfully",
+      matchedDonors: donorIds.length,
       camp: newCamp,
     });
 
   } catch (error) {
+    console.error("Create Camp Error:", error);
     res.status(500).json({ success: false, message: "Server Error" });
   }
 };
+
+
+
+
 
 // GET ALL CAMPS
 export const getAllCamps = async (req, res) => {

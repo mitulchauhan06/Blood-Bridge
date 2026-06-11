@@ -46,8 +46,8 @@ const organizationService = {
   },
 
   // ---------------- REGISTRATIONS ----------------
-  getRegistrations: async () => {
-    const { data } = await axios.get("/org/registrations");
+  getRegistrations: async (campId) => {
+    const { data } = await axios.get(`/org/camps/${campId}/registrations`);
     return data;
   },
 

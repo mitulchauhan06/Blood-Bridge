@@ -76,7 +76,13 @@ const OrgRequestsPage = () => {
     setLoading(true);
     try {
       const res = await organizationService.getOrgRequests();
+
+       console.log("ORG REQUEST RESPONSE:", res);
       const data = res?.success ? res.requests : Array.isArray(res) ? res : [];
+      
+
+         console.log("REQUEST DATA:", data);
+
       setRequests(data);
       setFiltered(data);
     } catch (err) {
@@ -282,20 +288,38 @@ useEffect(() => {
               </div>
             </div>
 
-            <div className="mt-4">
-              <h4 className="text-sm font-semibold text-gray-700">Blood Requirements</h4>
-              <div className="mt-2 grid grid-cols-2 gap-2">
-                {Object.entries(viewRequest.unitsRequired || {}).map(([g, u]) => (
-                  <div key={g} className="p-3 border rounded-lg bg-red-50 flex justify-between items-center">
-                    <div>
-                      <div className="text-sm font-medium text-red-600">{g}</div>
-                      <div className="text-xs text-gray-600">Units requested</div>
-                    </div>
-                    <div className="text-lg font-semibold text-gray-800">{u}</div>
-                  </div>
-                ))}
-              </div>
-            </div>
+                <div className="mt-4">
+  <h4 className="text-sm font-semibold text-gray-700 mb-3">
+    Blood Requirements
+  </h4>
+
+  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+    {Object.entries(viewRequest.unitsRequired || {}).map(
+      ([group, units]) => (
+        <div
+          key={group}
+          className="border rounded-xl p-4 bg-red-50"
+        >
+          <div className="flex items-center justify-between">
+            <h5 className="text-lg font-bold text-red-600">
+              {group}
+            </h5>
+
+            <span className="bg-white border px-3 py-1 rounded-full text-sm font-medium text-gray-700">
+              {units} Units
+            </span>
+          </div>
+
+          <p className="text-sm text-gray-600 mt-2">
+            Emergency blood requirement requested by hospital.
+          </p>
+        </div>
+      )
+    )}
+  </div>
+</div>
+
+  
 
             {viewRequest.additionalNotes && (
               <div className="mt-4">

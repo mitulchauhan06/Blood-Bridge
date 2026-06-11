@@ -1,261 +1,3 @@
-// import { useEffect, useState } from "react";
-// import API from "../../../../services/API";
-// import { Menu } from "@headlessui/react";
-
-// const ManageCamps = () => {
-//   const [camps, setCamps] = useState([]);
-//   const [filtered, setFiltered] = useState([]);
-//   const [search, setSearch] = useState("");
-//   const [statusFilter, setStatusFilter] = useState("All");
-//   const [typeFilter, setTypeFilter] = useState("All");
-//   const [selectedCamp, setSelectedCamp] = useState(null);
-
-//   // FETCH CAMPS
-//   useEffect(() => {
-//     loadCamps();
-//   }, []);
-
-//   const loadCamps = async () => {
-//     try {
-//       const { data } = await API.get("/camps/mine");
-//       setCamps(data.camps);
-//       setFiltered(data.camps);
-//     } catch (err) {
-//       console.log(err);
-//     }
-//   };
-
-//   // SEARCH + FILTER
-//   useEffect(() => {
-//     let list = camps;
-
-//     // Search
-//     if (search.trim() !== "") {
-//       list = list.filter((c) =>
-//         c.campName.toLowerCase().includes(search.toLowerCase())
-//       );
-//     }
-
-//     // Status Filter
-//     if (statusFilter !== "All") {
-//       list = list.filter((c) => c.status === statusFilter);
-//     }
-
-//     // Type Filter
-//     if (typeFilter !== "All") {
-//       list = list.filter((c) => c.campType === typeFilter);
-//     }
-
-//     setFiltered(list);
-//   }, [search, statusFilter, typeFilter, camps]);
-
-//   // DELETE CAMP
-//   const deleteCamp = async (id) => {
-//     if (!window.confirm("Are you sure you want to delete this camp?")) return;
-
-//     try {
-//       await API.delete(`/camps/${id}`);
-//       loadCamps();
-//     } catch (error) {
-//       console.log(error);
-//     }
-//   };
-
-//   // UPDATE STATUS
-//   const updateStatus = async (id, newStatus) => {
-//     try {
-//       await API.patch(`/camps/${id}/status`, { status: newStatus });
-//       loadCamps();
-//     } catch (error) {
-//       console.log(error);
-//     }
-//   };
-
-//   // STATUS BADGES UI
-//   const statusClass = {
-//     Upcoming: "bg-blue-100 text-blue-700",
-//     Completed: "bg-green-100 text-green-700",
-//     Cancelled: "bg-red-100 text-red-700",
-//   };
-
-//   return (
-//     <div>
-//       <h1 className="text-3xl font-bold text-red-600 mb-6">Manage Camps</h1>
-
-//       {/* SEARCH + FILTERS */}
-//       <div className="bg-white p-6 mb-6 rounded-xl shadow flex flex-wrap gap-4 items-center">
-
-//         <input
-//           type="text"
-//           placeholder="Search by camp name..."
-//           className="input w-60"
-//           onChange={(e) => setSearch(e.target.value)}
-//         />
-
-//         <select
-//           className="input"
-//           onChange={(e) => setStatusFilter(e.target.value)}
-//         >
-//           <option>All</option>
-//           <option>Upcoming</option>
-//           <option>Completed</option>
-//           <option>Cancelled</option>
-//         </select>
-
-//         <select
-//           className="input"
-//           onChange={(e) => setTypeFilter(e.target.value)}
-//         >
-//           <option>All</option>
-//           <option>Blood Donation</option>
-//           <option>Platelet Donation</option>
-//           <option>Multi-day Mega Camp</option>
-//           <option>Emergency Camp</option>
-//         </select>
-//       </div>
-
-//       {/* CAMPS TABLE */}
-//       <div className="bg-white rounded-xl shadow overflow-x-auto">
-//         <table className="w-full text-left">
-//           <thead>
-//             <tr className="bg-gray-100 border-b">
-//               <th className="p-4">Camp Name</th>
-//               <th className="p-4">Type</th>
-//               <th className="p-4">Date</th>
-//               <th className="p-4">City</th>
-//               <th className="p-4">Status</th>
-//               <th className="p-4">Actions</th>
-//             </tr>
-//           </thead>
-
-//           <tbody>
-//             {filtered.length === 0 ? (
-//               <tr>
-//                 <td colSpan="6" className="text-center p-6 text-gray-500">
-//                   No camps found.
-//                 </td>
-//               </tr>
-//             ) : (
-//               filtered.map((camp) => (
-//                 <tr key={camp._id} className="border-b hover:bg-gray-50">
-//                   <td className="p-4 font-medium">{camp.campName}</td>
-//                   <td className="p-4">{camp.campType}</td>
-//                   <td className="p-4">
-//                     {camp.startDate} - {camp.endDate || "Same Day"}
-//                   </td>
-//                   <td className="p-4">{camp.city}</td>
-//                   <td className="p-4">
-//                     <span
-//                       className={
-//                         "px-3 py-1 rounded-full text-sm " +
-//                         statusClass[camp.status]
-//                       }
-//                     >
-//                       {camp.status}
-//                     </span>
-//                   </td>
-
-//                   {/* ACTION DROPDOWN */}
-//                   <td className="p-4">
-//                     <Menu as="div" className="relative inline-block text-left">
-//                       <Menu.Button className="px-4 py-2 bg-gray-200 rounded-lg hover:bg-gray-300">
-//                         Manage
-//                       </Menu.Button>
-
-//                       <Menu.Items className="absolute right-0 mt-2 w-40 bg-white shadow-lg rounded-lg p-2 space-y-1 z-50">
-
-//                         <Menu.Item>
-//                           {({ active }) => (
-//                             <button
-//                               onClick={() => setSelectedCamp(camp)}
-//                               className={`${
-//                                 active && "bg-gray-100"
-//                               } w-full text-left px-3 py-2 rounded`}
-//                             >
-//                               View Details
-//                             </button>
-//                           )}
-//                         </Menu.Item>
-
-//                         <Menu.Item>
-//                           {({ active }) => (
-//                             <button
-//                               onClick={() => updateStatus(camp._id, "Completed")}
-//                               className={`${
-//                                 active && "bg-gray-100"
-//                               } w-full text-left px-3 py-2 rounded`}
-//                             >
-//                               Mark Completed
-//                             </button>
-//                           )}
-//                         </Menu.Item>
-
-//                         <Menu.Item>
-//                           {({ active }) => (
-//                             <button
-//                               onClick={() => updateStatus(camp._id, "Cancelled")}
-//                               className={`${
-//                                 active && "bg-gray-100"
-//                               } w-full text-left px-3 py-2 rounded`}
-//                             >
-//                               Cancel Camp
-//                             </button>
-//                           )}
-//                         </Menu.Item>
-
-//                         <Menu.Item>
-//                           {({ active }) => (
-//                             <button
-//                               onClick={() => deleteCamp(camp._id)}
-//                               className={`${
-//                                 active && "bg-red-100 text-red-600"
-//                               } w-full text-left px-3 py-2 rounded`}
-//                             >
-//                               Delete
-//                             </button>
-//                           )}
-//                         </Menu.Item>
-//                       </Menu.Items>
-//                     </Menu>
-//                   </td>
-//                 </tr>
-//               ))
-//             )}
-//           </tbody>
-//         </table>
-//       </div>
-
-//       {/* VIEW DETAILS MODAL */}
-//       {selectedCamp && (
-//         <div className="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center p-6">
-//           <div className="bg-white w-full max-w-2xl rounded-xl p-6 shadow-xl">
-//             <h2 className="text-2xl font-bold mb-4">{selectedCamp.campName}</h2>
-
-//             <div className="space-y-2">
-//               <p><strong>Organizer:</strong> {selectedCamp.organizerName}</p>
-//               <p><strong>Address:</strong> {selectedCamp.fullAddress}</p>
-//               <p><strong>City:</strong> {selectedCamp.city}</p>
-//               <p><strong>State:</strong> {selectedCamp.state}</p>
-//               <p><strong>Expected Donors:</strong> {selectedCamp.expectedDonors}</p>
-//               <p><strong>Blood Groups Needed:</strong> {selectedCamp.bloodGroupsNeeded.join(", ")}</p>
-//             </div>
-
-//             <button
-//               className="mt-6 bg-red-600 text-white px-5 py-2 rounded-lg"
-//               onClick={() => setSelectedCamp(null)}
-//             >
-//               Close
-//             </button>
-//           </div>
-//         </div>
-//       )}
-//     </div>
-//   );
-// };
-
-// export default ManageCamps;
-
-
 
 
 
@@ -276,6 +18,10 @@ import {
 } from "lucide-react";
 import organizationService from "../../../../services/orgService";
 import API from "../../../../services/API";
+import { useNavigate } from "react-router-dom";
+
+
+
 
 const statusOptions = [
   { value: "all", label: "All Status" },
@@ -310,6 +56,8 @@ const ManageCamps = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [editValues, setEditValues] = useState({});
+
+  const navigate = useNavigate();
 
   // Load camps
   useEffect(() => {
@@ -740,6 +488,16 @@ const ManageCamps = () => {
                 >
                   <Trash2 size={16} /> Delete
                 </button>
+
+                <button
+    className="w-full px-3 py-2 rounded-lg bg-red-600 text-white"
+    onClick={(e) => {
+      e.stopPropagation();
+      navigate(`/dashboard/org/camps/${selectedCamp._id}/registrations`);
+    }}
+  >
+    Registered Donors
+  </button>
 
                 <button
                   className="p-2 rounded-lg bg-gray-100 hover:bg-gray-200"

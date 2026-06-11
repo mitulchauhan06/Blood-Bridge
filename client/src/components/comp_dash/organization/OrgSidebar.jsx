@@ -52,12 +52,7 @@ const OrgSidebar = () => {
             Create Camp
           </NavLink>
 
-          <NavLink
-            to="/dashboard/org/donors"
-            className={({ isActive }) => (isActive ? active : link)}
-          >
-            Registered Donors
-          </NavLink>
+        
 
 
           <NavLink
